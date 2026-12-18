@@ -1,0 +1,99 @@
+{
+  "r2": 0.821,
+  "mae_c": 1.04,
+  "rmse_c": 1.36,
+  "n_cells": 771358,
+  "n_test": 166600,
+  "blocks": 90,
+  "held_out_blocks": 18,
+  "block_km": 3.0,
+  "features": [
+    "ndvi",
+    "ndbi",
+    "ndwi",
+    "frac_tree",
+    "frac_lowveg",
+    "frac_crop",
+    "frac_built",
+    "frac_bare",
+    "frac_water",
+    "ndvi_90",
+    "ndbi_90",
+    "ndwi_90",
+    "frac_tree_90",
+    "frac_lowveg_90",
+    "frac_crop_90",
+    "frac_built_90",
+    "frac_bare_90",
+    "frac_water_90",
+    "ndvi_300",
+    "ndbi_300",
+    "ndwi_300",
+    "frac_tree_300",
+    "frac_lowveg_300",
+    "frac_crop_300",
+    "frac_built_300",
+    "frac_bare_300",
+    "frac_water_300",
+    "elev",
+    "slope",
+    "dist_water"
+  ],
+  "rounds": 700,
+  "params": {
+    "objective": "reg:squarederror",
+    "tree_method": "hist",
+    "max_depth": 8,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 20,
+    "reg_lambda": 2.0,
+    "nthread": 0
+  },
+  "top_features": [
+    {
+      "feature": "frac_crop_300",
+      "share": 0.328
+    },
+    {
+      "feature": "ndbi_300",
+      "share": 0.156
+    },
+    {
+      "feature": "ndbi_90",
+      "share": 0.094
+    },
+    {
+      "feature": "elev",
+      "share": 0.081
+    },
+    {
+      "feature": "ndvi_300",
+      "share": 0.048
+    },
+    {
+      "feature": "slope",
+      "share": 0.036
+    },
+    {
+      "feature": "frac_crop_90",
+      "share": 0.036
+    },
+    {
+      "feature": "dist_water",
+      "share": 0.03
+    },
+    {
+      "feature": "frac_built_300",
+      "share": 0.026
+    },
+    {
+      "feature": "ndvi_90",
+      "share": 0.026
+    }
+  ],
+  "lst_mean": 49.25,
+  "lst_std": 2.89,
+  "trained": "2026-12-17 19:34"
+}

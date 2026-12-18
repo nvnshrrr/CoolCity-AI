@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoolCity AI · Jaipur climate digital twin</title>
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="vendor/leaflet-geoman.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Brand, top left -->
+  <div class="glass brand" id="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div>
+      <h1>CoolCity AI</h1>
+      <p class="sub">Jaipur climate digital twin</p>
+    </div>
+  </div>
+
+  <!-- Drawing dock, top centre -->
+  <div class="dock-wrap">
+    <div class="glass dock" id="dock">
+      <div class="tools" id="tools">
+        <button data-type="park" title="Draw a park">
+          <svg viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-4.6 7A4 4 0 0 0 9 18h6a4 4 0 0 0 1.6-8A5 5 0 0 0 12 3z"/><path d="M12 13v8"/></svg>Park</button>
+        <button data-type="lake" title="Draw a lake">
+          <svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Lake</button>
+        <button data-type="buildings" title="Draw buildings">
+          <svg viewBox="0 0 24 24"><rect x="4" y="8" width="7" height="13" rx="1"/><rect x="13" y="3" width="7" height="18" rx="1"/><path d="M7 12h1M7 16h1M16 7h1M16 11h1M16 15h1"/></svg>Buildings</button>
+        <button data-type="road" title="Draw a road or flyover">
+          <svg viewBox="0 0 24 24"><path d="M8 3 5 21M16 3l3 18M12 4v3M12 10v4M12 17v3"/></svg>Road</button>
+      </div>
+      <span class="divider" aria-hidden="true"></span>
+      <div class="seg" id="shape-mode">
+        <button data-mode="Rectangle" class="on">Rectangle</button>
+        <button data-mode="Polygon">Freeform</button>
+      </div>
+    </div>
+    <p class="glass hint" id="hint">Pick a tool, then drag on the map. Click anywhere on the map to see why a spot is hot.</p>
+  </div>
+
+  <!-- Results panel, right -->
+  <button class="glass round" id="panel-toggle" title="Hide or show the panel" aria-label="Hide or show the panel">
+    <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+  </button>
+  <aside class="glass" id="panel">
+    <p class="model" id="model-badge">Loading the heat model…</p>
+
+    <section id="intro" class="card">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><b>Click the map</b> to see why a spot is hot.</li>
+        <li><b>Pick a tool</b> (park, lake, buildings or road) and drag it on the map.</li>
+        <li><b>See the effect</b> on heat, runoff and residents in under a second.</li>
+      </ol>
+    </section>
+
+    <section id="results" class="card" hidden>
+      <h2>Predicted effect</h2>
+      <div class="big">
+        <div><span class="num" id="r-inside">–</span><span class="lbl">on the site</span></div>
+        <div><span class="num" id="r-around">–</span><span class="lbl">up to 300 m around it</span></div>
+      </div>
+      <dl class="facts">
+        <dt>Residents in the changed zone</dt><dd id="r-res">–</dd>
+        <dt id="r-storm-lbl">Storm runoff</dt><dd id="r-runoff">–</dd>
+        <dt>Area changed</dt><dd id="r-area">–</dd>
+      </dl>
+      <p class="note" id="r-note"></p>
+      <p class="note">These are land-surface temperatures measured by satellite. Air temperature changes much less, typically a fraction of this.</p>
+      <ul class="shapes" id="shape-list"></ul>
+      <button class="link" id="clear">Clear all changes</button>
+      <div class="save-row">
+        <button class="secondary" id="save-A">Save as Scenario A</button>
+        <button class="secondary" id="save-B">Save as Scenario B</button>
+      </div>
+    </section>
+
+    <section id="compare" class="card" hidden>
+      <h2>Compare scenarios</h2>
+      <table class="cmp">
+        <thead><tr><th></th><th>A</th><th>B</th></tr></thead>
+        <tbody id="cmp-body"></tbody>
+        <tfoot><tr><td></td>
+          <td><button class="link" data-open="A">Show</button></td>
+          <td><button class="link" data-open="B">Show</button></td>
+        </tr></tfoot>
+      </table>
+      <p class="note" id="cmp-verdict"></p>
+      <button class="link" id="cmp-clear">Clear saved scenarios</button>
+    </section>
+
+    <section id="export" class="card" hidden>
+      <h2>Report</h2>
+      <button class="primary" id="pdf-btn">Download one-page PDF report</button>
+      <p class="note" id="pdf-note">Includes the maps, the numbers and the method, ready to attach to a planning proposal.</p>
+    </section>
+
+    <section class="card">
+      <h2>Best places to cool</h2>
+      <button class="primary" id="spots-btn">Suggest best spots in this view</button>
+      <ol class="spots" id="spot-list"></ol>
+    </section>
+
+    <footer id="sources">Data: Landsat 8/9 (USGS), ESA WorldCover, Copernicus DEM, Meta High Resolution Settlement Layer, OpenStreetMap.</footer>
+  </aside>
+
+  <!-- Legend, bottom left -->
+  <div class="glass legend-card" id="legend-card">
+    <div class="seg" id="view-mode">
+      <button data-view="temp" class="on">Temperature</button>
+      <button data-view="change">Change only</button>
+    </div>
+    <div class="legend">
+      <div class="bar" id="legend-bar"></div>
+      <div class="ticks"><span id="leg-min"></span><span id="leg-mid"></span><span id="leg-max"></span></div>
+      <p class="cap" id="legend-cap">Land-surface temperature, pre-monsoon summer (°C)</p>
+    </div>
+    <label class="range">Heat layer <input type="range" id="opacity" min="0" max="100" value="70"></label>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="vendor/leaflet-geoman.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

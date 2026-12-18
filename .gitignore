@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+data/cache/
+demo/out/
+# created on the server by the deploy scripts
+run.cmd
+coolcity.log
+iis-site/
